@@ -1,5 +1,11 @@
-# Experimento 6b: Criar Tarefas Multicore e Escolher Núcleo Part2
+# Experimento 6c: Programa Multicore para ESP32
 
-## 6a2) O que Você percebeu?
-Agora o programa esta sendo executado no nucleo 0, ao inves do nucleo 1 como o anterior, devido ao comando xTaskCreatePinnedToCore, que fixa o nucleo na criação da tarefa.
+## 6c2) O que Você percebeu?
+Criado uma tarefa que pisca LED com xTaskCreatePinnedToCore, fixada no nucleo 0, e uma tarefa que imprime mensagem, com o mesmo comando no nucleo 1.  
+Mensagem impressa:
+```
+Iniciando o laco infinito no nucleo: 1
+ Rodando Tarefa LED no Nucleo: 0
+ Rodando Tarefa no Nucleo: 1
+```
 

@@ -4,9 +4,27 @@
 
 /*Define a variável Nucleo, e coloca-se o valor correspondente ao núcleo que se quer usar na execução das tarefas. */
 static int Nucleo = 0;
+// Pino do LED built-in do ESP32 (geralmente GPIO 2)
+#define LED_BUILTIN 2
 // #define PRO_CPU_NUM (0)
 // #define APP_CPU_NUM (1)
 
+// Tarefa que pisca o LED
+void TaskBlinkLED(void *pvParameters) {
+  pinMode(LED_BUILTIN, OUTPUT);
+  String Mensagem = " Rodando Tarefa LED no Nucleo: ";
+  Mensagem = Mensagem + xPortGetCoreID();
+
+  while (true) {
+    Serial.println(Mensagem);
+    digitalWrite(LED_BUILTIN, HIGH);  // Liga o LED
+    vTaskDelay(pdMS_TO_TICKS(500));   // Aguarda 500 ms
+                                                                     // vTaskDelay():  Atrasa uma tarefa por um determinado número de tiques. O tempo real que a tarefa permanece bloqueada depende da taxa de tiques. Comparado ao Arduino delay(), ele não suspende o controlador, apenas atrasa a tarefa. Assim, o controlador não para por aí nem espera, apenas passa para outras tarefas e, conforme o tempo definido passa, o controlador retorna para prosseguir com a tarefa
+//
+    digitalWrite(LED_BUILTIN, LOW);   // Desliga o LED
+    vTaskDelay(pdMS_TO_TICKS(500));   // Aguarda 500 ms
+  }
+}
  
 void setup() 
 { 
@@ -15,6 +33,16 @@ void setup()
   /* Mostra em qual Nucleo está rodando o setup.  */
   Serial.print("Iniciando configuracao no nucleo ");
   Serial.println(Nucleo);
+
+  xTaskCreatePinnedToCore(
+    TaskBlinkLED,      // Função da tarefa
+    "BlinkLED",        // Nome da tarefa
+    1024,              // Tamanho da pilha
+    NULL,              // Parâmetros
+    1,                 // Prioridade
+    NULL,              // Handle
+    Nucleo                  // Núcleo (0 ou 1)
+  );
  
   xTaskCreatePinnedToCore
   (
@@ -24,7 +52,7 @@ void setup()
     NULL,             /* Parâmetro de Entrada  */
     0,                /* Prioridade da   */
     NULL,             /* Identificador da   */
-    Nucleo            /* Variável que define o núcleo que será usado criada acima do setup() */
+    1            
   ); 
   Serial.println("Tarefa Criada...");
 }
